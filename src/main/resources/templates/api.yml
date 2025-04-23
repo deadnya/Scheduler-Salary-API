@@ -1,0 +1,392 @@
+openapi: 3.0.1
+info:
+  title: Checkpoint 2
+  version: v0.0.0
+servers:
+  - url: http://localhost:8080
+    description: API for checkpoint 2
+paths:
+  "/kafka/test/{topic-id}":
+    post:
+      summary: Send a message to a Kafka topic (Any type).
+      tags:
+        - Kafka
+      operationId: sendMessageToTopic
+      parameters:
+        - name: topic-id
+          in: path
+          required: true
+          description: Kafka topic to send the message to
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key:
+                  type: string
+                  description: Key for the message for partitioning.
+                  nullable: true
+                value:
+                  type: object
+                  description: Message content.
+                  additionalProperties:
+                    type: string
+              required:
+                - value
+              example:
+                key: "keyExample"
+                value:
+                  dynamicProp1: "value"
+                  dynamicProp2: 228
+                  dynamicProp3: true
+      responses:
+        '202':
+          description: Message accepted for processing and will be sent to Kafka.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendMessageResponseDTO'
+        '400':
+          description: Bad request. Likely due to a missing `value` in the request body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                statusCode: 400
+                errors:
+                  - "Some error"
+        '404':
+          description: Topic not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                statusCode: 404
+                errors:
+                  - "Topic 'nonexistent_topic' not found."
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                statusCode: 422
+                errors:
+                  - "Kafka validation failed, producer rejected."
+        '500':
+          description: Internal server error
+  "/employees":
+    get:
+      summary: Returns a page of employees IDs
+      tags:
+        - Employee
+      operationId: getAllEmployeesIds
+      responses:
+        '200':
+          description: OK
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/EmployeePageDTO"
+        '500':
+          description: Internal server error
+  "/employees/{id}":
+    get:
+      summary: Returns info about specified employee
+      tags:
+        - Employee
+      operationId: getEmployee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Employee ID
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Fetch successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDTO'
+        "404":
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                statusCode: 404
+                errors:
+                  - "Employee with id: some-id not found"
+        "500":
+          description: Internal server error
+  "/reports":
+    get:
+      summary: Returns a page of short reports
+      tags:
+        - Report
+      operationId: getShortReports
+      responses:
+        '200':
+          description: OK
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ReportShortPageDTO"
+        '500':
+          description: Internal server error
+  "/reports/{id}":
+    get:
+      summary: Returns a page of employees with their hours and salary
+      tags:
+        - Report
+      operationId: getReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Employee ID
+          schema:
+            type: string
+        - name: currency
+          in: query
+          schema:
+            "$ref": "#/components/schemas/ReportShortDTO"
+            default: RUB
+      responses:
+        '200':
+          description: OK
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/ReportDTO"
+        '400':
+          description: Bad request. Likely due to a invalid currency.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDTO'
+              example:
+                statusCode: 400
+                errors:
+                  - "Some error"
+        '500':
+          description: Internal server error
+  "/reports/{id}/refresh":
+    patch:
+      summary: Updates specified report using fresh
+      tags:
+        - Report
+      operationId: updateReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Report ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    SendMessageResponseDTO:
+      type: object
+      properties:
+        messageId:
+          type: string
+          description: Message ID (>-<)
+          example: "some-uuid-1"
+        status:
+          type: string
+          description: Message status
+          example: "Success"
+
+    ErrorDTO:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code of the error.
+          example: 400
+        errors:
+          type: array
+          items:
+            type: string
+            description: List of error messages.
+            example: "Invalid request body: value is required."
+      required:
+        - statusCode
+        - errors
+
+    PageInfoDTO:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: Current page index
+          example: 0
+        size:
+          type: integer
+          description: Page size
+          example: 5
+        pageCount:
+          type: integer
+          description: Total page count
+          example: 10
+
+    EmployeePageDTO:
+      type: object
+      properties:
+        employees:
+          type: array
+          description: Employees IDs
+          items:
+            type: string
+          example:
+            - "some-uuid-1"
+            - "some-uuid-2"
+            - "some-uuid-3"
+        pageInfo:
+          "$ref": "#/components/schemas/PageInfoDTO"
+
+    Position:
+      type: string
+      enum:
+        - MANAGER
+        - EMPLOYEE
+        - UNDEFINED
+        - TECH
+      description: Employee position
+
+    EmployeeDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Employee ID
+          example: "some-uuid-1"
+        name:
+          type: string
+          description: Employee name
+          example: "Bobby"
+        position:
+          "$ref": "#/components/schemas/Position"
+        totalHours:
+          type: integer
+          description: Amount of employee's worked hours
+          example: 5
+
+    ReportShortDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Report ID
+          example: "some-uuid-1"
+        startDate:
+          type: string
+          format: date
+          example: "2018-03-20"
+        endDate:
+          type: string
+          format: date
+          example: "2018-03-21"
+
+    ReportShortPageDTO:
+      type: object
+      properties:
+        reports:
+          type: array
+          description: Short reports
+          items:
+            "$ref": "#/components/schemas/ReportShortDTO"
+        pageInfo:
+          "$ref": "#/components/schemas/PageInfoDTO"
+
+    Currency:
+      type: string
+      enum:
+        - RUB
+        - AUD
+        - AZN
+        - GBP
+        - AMD
+        - BYN
+        - BGN
+        - BRL
+        - HUF
+        - VND
+        - HKD
+        - GEL
+        - DKK
+        - AED
+        - USD
+        - EUR
+        - EGP
+        - INR
+        - IDR
+        - KZT
+        - CAD
+        - QAR
+        - KGS
+        - CNY
+        - MDL
+        - NZD
+        - NOK
+        - PLN
+        - RON
+        - XDR
+        - SGD
+        - TJS
+        - THB
+        - TRY
+        - TMT
+        - UZS
+        - UAH
+        - CZK
+        - SEK
+        - CHF
+        - RSD
+        - ZAR
+        - KRW
+        - JPY
+      description: Short currency name
+
+    EmployeeReportDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Emplloyee ID
+          example: "some-uuid-1"
+        hours:
+          type: integer
+          example: 5
+        salary:
+          type: number
+          format: double
+          example: 13.50
+
+    ReportDTO:
+      type: object
+      properties:
+        employees:
+          type: array
+          description: Employees and their hours + salary
+          items:
+            "$ref": "#/components/schemas/EmployeeReportDTO"
+        pageInfo:
+          "$ref": "#/components/schemas/PageInfoDTO"
