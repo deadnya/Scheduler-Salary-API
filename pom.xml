@@ -75,6 +75,7 @@
 				<version>7.1.0</version>
 				<executions>
 					<execution>
+						<id>generate-main-api</id>
 						<goals>
 							<goal>generate</goal>
 						</goals>
@@ -83,6 +84,30 @@
 							<generatorName>spring</generatorName>
 							<apiPackage>api.checkpoint.main</apiPackage>
 							<modelPackage>api.checkpoint.main</modelPackage>
+							<library>spring-boot</library>
+							<supportingFilesToGenerate>
+								ApiUtil.java
+							</supportingFilesToGenerate>
+							<configOptions>
+								<delegatePattern>false</delegatePattern>
+								<interfaceOnly>true</interfaceOnly>
+								<useSpringBoot3>true</useSpringBoot3>
+								<openApiNullable>false</openApiNullable>
+								<useJakartaEe>true</useJakartaEe>
+								<skipDefaultInterface>true</skipDefaultInterface>
+							</configOptions>
+						</configuration>
+					</execution>
+					<execution>
+						<id>generate-feign-api</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>${project.basedir}/src/main/resources/templates/service1.yml</inputSpec>
+							<generatorName>spring</generatorName>
+							<apiPackage>api.checkpoint.service1</apiPackage>
+							<modelPackage>api.checkpoint.service1</modelPackage>
 							<library>spring-boot</library>
 							<supportingFilesToGenerate>
 								ApiUtil.java

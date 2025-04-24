@@ -1,0 +1,219 @@
+openapi: 3.0.1
+info:
+  title: Feign API for service 1
+  version: v0.0.0
+servers:
+  - url: http://localhost:8079
+    description: API to fetch an endpoint from the first service
+paths:
+  "/api/schedule/period/get":
+    post:
+      tags:
+        - schedule-period-controller
+      operationId: getAllSchedulePeriods
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/OutputSettings"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/PageSchedulePeriodDTO"
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    OutputSettings:
+      type: object
+      properties:
+        filter:
+          "$ref": "#/components/schemas/SchedulePeriodFilter"
+        sort:
+          "$ref": "#/components/schemas/SchedulePeriodSort"
+        page:
+          type: integer
+          format: int32
+    SchedulePeriodFilter:
+      type: object
+      properties:
+        id:
+          type: string
+        slotId:
+          type: string
+        scheduleId:
+          type: string
+        slotType:
+          "$ref": "#/components/schemas/SlotTypeEnum"
+        administratorId:
+          type: string
+        executorId:
+          type: string
+    SchedulePeriodSort:
+      type: object
+      properties:
+        field:
+          type: string
+          enum:
+            - id
+            - slotId
+            - templateId
+            - templateCreationDate
+            - templateType
+            - beginTime
+            - endTime
+            - scheduleId
+            - scheduleName
+            - slotType
+            - administratorId
+            - administratorEmployeeName
+            - administratorStatus
+            - administratorPosition
+            - executorId
+            - executorEmployeeName
+            - executorStatus
+            - executorPosition
+        direction:
+          type: string
+          enum:
+            - ASC
+            - DESC
+    PageSchedulePeriodDTO:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        pageable:
+          "$ref": "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SchedulePeriodDTO"
+        number:
+          type: integer
+          format: int32
+        sort:
+          "$ref": "#/components/schemas/SortObject"
+        empty:
+          type: boolean
+    SlotTypeEnum:
+      type: string
+      enum:
+        - LOCAL
+        - FROM HOME
+        - UNDEFINED
+    SchedulePeriodDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        slot:
+          "$ref": "#/components/schemas/ScheduleSlotDTO"
+        schedule:
+          "$ref": "#/components/schemas/ScheduleShortDTO"
+        slotType:
+          "$ref": "#/components/schemas/SlotTypeEnum"
+        administrator:
+          "$ref": "#/components/schemas/EmployeeDTO"
+        executor:
+          "$ref": "#/components/schemas/EmployeeDTO"
+
+    EmployeeDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeName:
+          type: string
+        status:
+          type: string
+          enum:
+            - WORKING
+            - TRIAL
+            - TIME_OFF
+            - DISMISSED
+        position:
+          type: string
+          enum:
+            - MANAGER
+            - EMPLOYEE
+            - UNDEFINED
+            - TECH
+    ScheduleShortDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        scheduleName:
+          type: string
+    ScheduleSlotDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        scheduleTemplate:
+          "$ref": "#/components/schemas/ScheduleTemplateDTO"
+        beginTime:
+          type: string
+          format: time
+          example: 14:30:00-0800
+        endTime:
+          type: string
+          format: time
+          example: 14:30:00-0800
+    ScheduleTemplateDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        creationDate:
+          type: string
+          format: date-time
+        templateType:
+          type: string
+    PageableObject:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          format: int32
+        paged:
+          type: boolean
+        pageSize:
+          type: integer
+          format: int32
+        unpaged:
+          type: boolean
+        offset:
+          type: integer
+          format: int64
+        sort:
+          "$ref": "#/components/schemas/SortObject"
+    SortObject:
+      type: object
+      properties:
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+        empty:
+          type: boolean
