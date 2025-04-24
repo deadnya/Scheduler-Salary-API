@@ -8,8 +8,9 @@ servers:
 paths:
   "/api/schedule/period/get":
     post:
+      summary: Fetches schedule periods
       tags:
-        - schedule-period-controller
+        - SchedulePeriod
       operationId: getAllSchedulePeriods
       requestBody:
         content:
