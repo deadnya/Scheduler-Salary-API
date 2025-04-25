@@ -94,7 +94,14 @@ paths:
           content:
             "application/json":
               schema:
-                "$ref": "#/components/schemas/EmployeePageDTO"
+                type: array
+                description: Employees IDs
+                items:
+                  type: string
+                example:
+                  - "some-uuid-1"
+                  - "some-uuid-2"
+                  - "some-uuid-3"
         '500':
           description: Internal server error
   "/employees/{id}":
@@ -247,21 +254,6 @@ components:
           description: Total page count
           example: 10
 
-    EmployeePageDTO:
-      type: object
-      properties:
-        employees:
-          type: array
-          description: Employees IDs
-          items:
-            type: string
-          example:
-            - "some-uuid-1"
-            - "some-uuid-2"
-            - "some-uuid-3"
-        pageInfo:
-          "$ref": "#/components/schemas/PageInfoDTO"
-
     Position:
       type: string
       enum:
@@ -285,9 +277,10 @@ components:
         position:
           "$ref": "#/components/schemas/Position"
         totalHours:
-          type: integer
+          type: number
+          format: double
           description: Amount of employee's worked hours
-          example: 5
+          example: 5.23
 
     ReportShortDTO:
       type: object
@@ -373,8 +366,9 @@ components:
           description: Emplloyee ID
           example: "some-uuid-1"
         hours:
-          type: integer
-          example: 5
+          type: number
+          format: double
+          example: 5.23
         salary:
           type: number
           format: double
