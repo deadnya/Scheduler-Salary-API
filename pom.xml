@@ -138,6 +138,52 @@
 							</importMappings>
 						</configuration>
 					</execution>
+					<execution>
+						<id>generate-kafka-schemas</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>src/main/resources/templates/kafka.yml</inputSpec>
+							<generatorName>spring</generatorName>
+							<apiPackage>api.checkpoint.kafka</apiPackage>
+							<modelPackage>api.checkpoint.kafka</modelPackage>
+							<library>spring-boot</library>
+							<supportingFilesToGenerate>
+								ApiUtil.java
+							</supportingFilesToGenerate>
+							<configOptions>
+								<openApiNullable>false</openApiNullable>
+								<useJakartaEe>true</useJakartaEe>
+								<skipValidateSpec>true</skipValidateSpec>
+								<generateApis>false</generateApis>
+								<generateSupportingFiles>false</generateSupportingFiles>
+							</configOptions>
+						</configuration>
+					</execution>
+					<execution>
+						<id>generate-exchange-api</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>src/main/resources/templates/cbr-xml-daily.yml</inputSpec>
+							<generatorName>spring</generatorName>
+							<apiPackage>api.checkpoint.exchange</apiPackage>
+							<modelPackage>api.checkpoint.exchange</modelPackage>
+							<library>spring-boot</library>
+							<supportingFilesToGenerate>
+								ApiUtil.java
+							</supportingFilesToGenerate>
+							<configOptions>
+								<openApiNullable>false</openApiNullable>
+								<useJakartaEe>true</useJakartaEe>
+								<skipValidateSpec>true</skipValidateSpec>
+								<generateApis>false</generateApis>
+								<generateSupportingFiles>false</generateSupportingFiles>
+							</configOptions>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>

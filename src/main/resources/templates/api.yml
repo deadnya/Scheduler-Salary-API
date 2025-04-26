@@ -148,7 +148,9 @@ paths:
           content:
             "application/json":
               schema:
-                "$ref": "#/components/schemas/ReportShortPageDTO"
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReportShortDTO'
         '500':
           description: Internal server error
   "/reports/{id}":
@@ -167,7 +169,7 @@ paths:
         - name: currency
           in: query
           schema:
-            "$ref": "#/components/schemas/ReportShortDTO"
+            "$ref": "#/components/schemas/Currency"
             default: RUB
       responses:
         '200':
@@ -382,5 +384,3 @@ components:
           description: Employees and their hours + salary
           items:
             "$ref": "#/components/schemas/EmployeeReportDTO"
-        pageInfo:
-          "$ref": "#/components/schemas/PageInfoDTO"

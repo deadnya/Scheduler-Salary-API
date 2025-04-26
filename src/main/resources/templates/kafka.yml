@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: Kafka Schemas for service 1
+  version: v0.0.0
+
+components:
+  schemas:
+    EmployeeDTOKafka:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeName:
+          type: string
+        status:
+          type: string
+          enum:
+            - WORKING
+            - TRIAL
+            - TIME_OFF
+            - DISMISSED
+        position:
+          type: string
+          enum:
+            - MANAGER
+            - EMPLOYEE
+            - UNDEFINED
+            - TECH
