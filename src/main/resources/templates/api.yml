@@ -44,44 +44,12 @@ paths:
                   dynamicProp2: 228
                   dynamicProp3: true
       responses:
-        '202':
+        "202":
           description: Message accepted for processing and will be sent to Kafka.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SendMessageResponseDTO'
-        '400':
-          description: Bad request. Likely due to a missing `value` in the request body.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorDTO'
-              example:
-                statusCode: 400
-                errors:
-                  - "Some error"
-        '404':
-          description: Topic not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorDTO'
-              example:
-                statusCode: 404
-                errors:
-                  - "Topic 'nonexistent_topic' not found."
-        '422':
-          description: Unprocessable Entity
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorDTO'
-              example:
-                statusCode: 422
-                errors:
-                  - "Kafka validation failed, producer rejected."
-        '500':
-          description: Internal server error
   "/employees":
     get:
       summary: Returns a page of employees IDs
@@ -102,8 +70,6 @@ paths:
                   - "some-uuid-1"
                   - "some-uuid-2"
                   - "some-uuid-3"
-        '500':
-          description: Internal server error
   "/employees/{id}":
     get:
       summary: Returns info about specified employee
@@ -134,8 +100,6 @@ paths:
                 statusCode: 404
                 errors:
                   - "Employee with id: some-id not found"
-        "500":
-          description: Internal server error
   "/reports":
     get:
       summary: Returns a page of short reports
@@ -151,8 +115,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ReportShortDTO'
-        '500':
-          description: Internal server error
   "/reports/{id}":
     get:
       summary: Returns a page of employees with their hours and salary
@@ -188,8 +150,6 @@ paths:
                 statusCode: 400
                 errors:
                   - "Some error"
-        '500':
-          description: Internal server error
   "/reports/{id}/refresh":
     patch:
       summary: Updates specified report using fresh
@@ -206,8 +166,7 @@ paths:
       responses:
         '200':
           description: OK
-        '500':
-          description: Internal server error
+          content: {}
 
 components:
   schemas:
